@@ -137,7 +137,7 @@ $auto .= $SHOP_NAME . "\n";
 $auto .= "〒650-0022 兵庫県神戸市中央区元町通3丁目11-9 2階\n";
 $auto .= "営業時間 8:00〜20:00（年中無休）\n";
 $auto .= "お問い合わせ：" . $FROM_MAIL . "\n";
-$auto .= "運営：株式会社leap\n";
+$auto .= "運営：東方一永株式会社\n";
 $auto .= $line . "\n";
 
 $autoHeaders  = 'From: ' . mb_encode_mimeheader($SHOP_NAME) . ' <' . $FROM_MAIL . '>' . "\r\n";

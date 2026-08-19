@@ -1,0 +1,582 @@
+<meta charset="utf-8">
+<title>元町休憩室 サイト設計ガイド</title>
+<style>
+:root{
+  --bg:#FFFBF5; --surface:#FFFFFF; --surface-2:#FBF2E6;
+  --ink:#3B2E24; --ink-2:#6F5C4B; --ink-3:#9A8672;
+  --line:#EADFCE; --brand:#4A3222; --gold:#C48A4E; --accent:#B85042;
+  --code-bg:#39291C; --code-ink:#F0E4D4; --code-key:#E2A76A; --code-str:#9FC98A;
+  --ok:#3E8E5A;
+  --font:"Yu Gothic Medium","游ゴシック Medium",YuGothic,"游ゴシック体","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#241A12; --surface:#2E2118; --surface-2:#372719;
+    --ink:#F2E7DA; --ink-2:#C9B5A0; --ink-3:#9C8873; --line:#4A3729; --brand:#F2E7DA; --gold:#DCA463; --accent:#E08074;
+    --code-bg:#1A120C; --ok:#7CC49A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#241A12; --surface:#2E2118; --surface-2:#372719;
+  --ink:#F2E7DA; --ink-2:#C9B5A0; --ink-3:#9C8873; --line:#4A3729;
+  --brand:#F2E7DA; --gold:#DCA463; --accent:#E08074; --code-bg:#1A120C; --ok:#7CC49A;
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-size:16.5px;line-height:1.95;letter-spacing:.015em;font-feature-settings:"palt";
+}
+.shell{display:grid;grid-template-columns:1fr;gap:0;}
+@media(min-width:1080px){
+  .shell{grid-template-columns:250px minmax(0,1fr);max-width:1180px;margin-inline:auto;gap:48px;}
+}
+main{width:min(100% - 40px,760px);margin-inline:auto;padding:0 0 100px;}
+@media(min-width:1080px){main{width:auto;margin:0;padding-right:24px;}}
+
+/* 目次 */
+nav.toc{display:none;}
+@media(min-width:1080px){
+  nav.toc{
+    display:block;position:sticky;top:0;align-self:start;max-height:100vh;
+    overflow-y:auto;padding:56px 0 40px 24px;font-size:13.5px;line-height:1.7;
+  }
+  nav.toc b{display:block;font-size:11px;letter-spacing:.2em;color:var(--gold);margin-bottom:14px;}
+  nav.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;}
+  nav.toc a:hover{color:var(--accent);border-left-color:var(--gold);}
+}
+
+header.hd{padding:64px 0 40px;border-bottom:2px solid var(--line);margin-bottom:44px;}
+.eyebrow{font-size:11.5px;letter-spacing:.24em;color:var(--gold);font-weight:800;}
+h1{font-size:clamp(26px,4.6vw,36px);line-height:1.45;margin:12px 0 14px;font-weight:800;color:var(--brand);text-wrap:balance;}
+.lede{color:var(--ink-2);font-size:16px;margin:0;text-wrap:balance;}
+
+section{margin-bottom:64px;scroll-margin-top:24px;}
+h2{
+  font-size:clamp(20px,3.2vw,25px);font-weight:800;color:var(--brand);
+  margin:0 0 8px;line-height:1.5;display:flex;gap:12px;align-items:baseline;text-wrap:balance;
+}
+h2 .n{
+  font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:700;
+  flex-shrink:0;padding-top:2px;
+}
+h2 + .sub{color:var(--ink-3);font-size:14.5px;margin:0 0 24px;padding-left:34px;}
+h3{font-size:17px;font-weight:800;margin:32px 0 10px;color:var(--ink);line-height:1.6;}
+p{margin:0 0 16px;}
+ul,ol{margin:0 0 16px;padding-left:1.35em;}
+li{margin-bottom:8px;}
+li::marker{color:var(--gold);}
+strong{font-weight:800;color:var(--brand);}
+code{
+  font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  padding:2px 6px;border-radius:5px;color:var(--accent);
+}
+pre{
+  background:var(--code-bg);color:var(--code-ink);border-radius:14px;
+  padding:20px 22px;overflow-x:auto;margin:0 0 20px;font-size:13.5px;line-height:1.8;
+}
+pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+pre .c{color:#9A8873;}
+pre .k{color:var(--code-key);}
+pre .s{color:var(--code-str);}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:22px 24px;margin:0 0 20px;
+}
+.card h4{margin:0 0 10px;font-size:15.5px;font-weight:800;color:var(--brand);}
+.card p:last-child,.card ul:last-child{margin-bottom:0;}
+
+.note{border-left:4px solid var(--gold);background:var(--surface-2);padding:16px 20px;border-radius:0 12px 12px 0;margin:0 0 20px;font-size:15px;}
+.warn{border-left:4px solid var(--accent);background:var(--surface-2);padding:16px 20px;border-radius:0 12px 12px 0;margin:0 0 20px;font-size:15px;}
+
+.tbl-wrap{overflow-x:auto;margin:0 0 20px;}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:14.5px;}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;}
+th{background:var(--surface-2);font-weight:800;color:var(--brand);white-space:nowrap;}
+td code{white-space:nowrap;}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:0 0 20px;}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);}
+.sw .chip{height:52px;}
+.sw .meta{padding:9px 12px;font-size:12.5px;line-height:1.6;}
+.sw .meta b{display:block;color:var(--ink);font-size:13px;}
+.sw .meta span{font-family:var(--mono);color:var(--ink-3);font-size:11.5px;}
+
+.bad,.good{border-radius:12px;padding:14px 18px;font-size:14.5px;margin-bottom:12px;border:1px solid var(--line);background:var(--surface);}
+.bad b,.good b{display:block;font-size:12px;letter-spacing:.1em;margin-bottom:6px;}
+.bad b{color:var(--accent);}
+.good b{color:var(--ok);}
+
+.checklist{list-style:none;padding:0;}
+.checklist li{
+  position:relative;padding-left:30px;margin-bottom:11px;
+}
+.checklist li::before{
+  content:"";position:absolute;left:4px;top:11px;width:13px;height:8px;
+  border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);
+  transform:rotate(-45deg);
+}
+footer{border-top:2px solid var(--line);padding:28px 0 0;color:var(--ink-3);font-size:13.5px;}
+a{color:var(--accent);}
+</style>
+
+<div class="shell">
+<nav class="toc">
+  <b>目次</b>
+  <a href="#s0">考え方の全体像</a>
+  <a href="#s1">1. 土台の3行</a>
+  <a href="#s2">2. 色をトークンで持つ</a>
+  <a href="#s3">3. 文字サイズの決め方</a>
+  <a href="#s4">4. 日本語の改行</a>
+  <a href="#s5">5. 横幅の管理</a>
+  <a href="#s6">6. 並べ方（グリッド）</a>
+  <a href="#s7">7. 並べ方（フレックス）</a>
+  <a href="#s8">8. 固定要素の扱い</a>
+  <a href="#s9">9. 表の2つの作戦</a>
+  <a href="#s10">10. ブレークポイント</a>
+  <a href="#s11">11. 崩れる原因 8つ</a>
+  <a href="#s12">12. 確認のやり方</a>
+  <a href="#s13">13. 更新の手順</a>
+  <a href="#s14">14. 作業チェックリスト</a>
+</nav>
+
+<main>
+<header class="hd">
+  <div class="eyebrow">MOTOMACHI KYUKEISHITSU</div>
+  <h1>サイト設計ガイド<br>配置とレスポンシブの全項目</h1>
+  <p class="lede">元町休憩室の公式サイトを教材にした実務メモです。抽象論は書かず、このサイトで実際に使っているコードと、実際に起きた不具合をそのまま扱います。</p>
+</header>
+
+<section id="s0">
+  <h2><span class="n">00</span>考え方の全体像</h2>
+  <p class="sub">レスポンシブの正体は「幅が変わっても壊れない作り方」</p>
+
+  <p>スマホ対応というと「スマホ用のCSSを書き足すこと」だと思われがちですが、順番が逆です。<strong>まず幅に依存しない作りにして、どうしても足りないところだけ幅で上書きする</strong>。この順番を守るだけで、書く量が3分の1になります。</p>
+
+  <div class="card">
+    <h4>3つの層で考える</h4>
+    <ol>
+      <li><strong>勝手に伸び縮みする層</strong>（8割はここで済む）<br>幅を固定しない。<code>%</code>・<code>fr</code>・<code>auto-fit</code>・<code>clamp()</code> を使う</li>
+      <li><strong>限界を決める層</strong><br><code>max-width</code> で伸びすぎを止め、<code>min()</code> で画面をはみ出さないようにする</li>
+      <li><strong>幅で切り替える層</strong>（最後の仕上げ）<br><code>@media</code> で、どうしても成立しないものだけ書き換える</li>
+    </ol>
+  </div>
+
+  <div class="note">このサイトのCSSは約1,100行ありますが、<code>@media</code> の中は約150行だけです。残り950行は幅に関係なく効いています。これが健全な比率です。</div>
+</section>
+
+<section id="s1">
+  <h2><span class="n">01</span>土台の3行</h2>
+  <p class="sub">これを書かないと、以降の努力が全部無駄になる</p>
+
+<pre><code><span class="c">&lt;!-- HTMLのhead内。これがないとスマホがPC幅で表示する --&gt;</span>
+&lt;meta name=<span class="s">"viewport"</span> content=<span class="s">"width=device-width, initial-scale=1"</span>&gt;</code></pre>
+
+<pre><code><span class="c">/* CSSの一番上。paddingを幅に含める＝計算が狂わなくなる */</span>
+*,*::before,*::after{ <span class="k">box-sizing</span>:border-box; }
+
+<span class="c">/* iPhoneが横向きで勝手に文字を拡大するのを止める */</span>
+html{ <span class="k">-webkit-text-size-adjust</span>:100%; }
+
+<span class="c">/* 画像が親からはみ出さないようにする */</span>
+img{ <span class="k">max-width</span>:100%; <span class="k">display</span>:block; }</code></pre>
+
+  <div class="warn"><strong>box-sizing が最重要です。</strong>これがないと <code>width:100%</code> の要素に <code>padding:20px</code> を足した瞬間、幅が 100%+40px になって横スクロールが発生します。スマホの崩れの半分はこれが原因です。</div>
+</section>
+
+<section id="s2">
+  <h2><span class="n">02</span>色をトークンで持つ</h2>
+  <p class="sub">色は直接書かない。名前をつけて一箇所で管理する</p>
+
+  <p>このサイトの7色です。すべて <code>:root</code> に変数として定義し、本文中では <code>var(--brown)</code> のように呼び出しています。「アクセントを少し明るくしたい」と思ったとき、直す場所が1行で済みます。</p>
+
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#4A3222"></div><div class="meta"><b>メインブラウン</b><span>--brown / #4A3222</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFF6EB"></div><div class="meta"><b>背景クリーム</b><span>--cream / #FFF6EB</span></div></div>
+    <div class="sw"><div class="chip" style="background:#EADFCE"></div><div class="meta"><b>枠・薄タン</b><span>--tan / #EADFCE</span></div></div>
+    <div class="sw"><div class="chip" style="background:#B85042"></div><div class="meta"><b>アクセント</b><span>--accent / #B85042</span></div></div>
+    <div class="sw"><div class="chip" style="background:#C48A4E"></div><div class="meta"><b>ゴールド</b><span>--gold / #C48A4E</span></div></div>
+    <div class="sw"><div class="chip" style="background:#3B2E24"></div><div class="meta"><b>本文</b><span>--text / #3B2E24</span></div></div>
+    <div class="sw"><div class="chip" style="background:#8A7563"></div><div class="meta"><b>補足文</b><span>--muted / #8A7563</span></div></div>
+  </div>
+
+  <h3>役割を決めておく</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>色</th><th>使ってよい場所</th><th>使ってはいけない場所</th></tr>
+    <tr><td>アクセント<br>#B85042</td><td>価格・申込みボタン・「必須」ラベル</td><td>広い面の背景（うるさくなる）</td></tr>
+    <tr><td>ゴールド<br>#C48A4E</td><td>小見出しラベル・アイコンの線・区切り</td><td>本文（読みにくい）</td></tr>
+    <tr><td>補足文<br>#8A7563</td><td>説明文・注記</td><td>重要な数字（コントラスト不足）</td></tr>
+  </table>
+  </div>
+
+  <div class="note"><strong>色は増やさない。</strong>7色で足りないと感じたら、たいてい「同じ色の透明度違い」で解決します。このサイトのヒーローの木目も、白を <code>opacity:.05</code> で重ねただけです。</div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">03</span>文字サイズの決め方</h2>
+  <p class="sub">clamp() ひとつで、スマホからPCまで面倒を見る</p>
+
+<pre><code><span class="c">/* clamp(最小, 可変, 最大) */</span>
+.hero h1{ <span class="k">font-size</span>:clamp(29px, 8.4vw, 40px); }</code></pre>
+
+  <p>意味は「基本は画面幅の8.4%。ただし29pxより小さくせず、40pxより大きくしない」。<code>@media</code> を書かずに全画面幅に対応できます。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>画面幅</th><th>8.4vw</th><th>実際の表示</th></tr>
+    <tr><td>320px（SE）</td><td>26.9px</td><td><strong>29px</strong>（最小で止まる）</td></tr>
+    <tr><td>390px（iPhone）</td><td>32.8px</td><td><strong>32.8px</strong>（可変）</td></tr>
+    <tr><td>768px（タブレット）</td><td>64.5px</td><td><strong>40px</strong>（最大で止まる）</td></tr>
+  </table>
+  </div>
+
+  <h3>このサイトの文字サイズ表</h3>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>用途</th><th>PC</th><th>スマホ</th><th>理由</th></tr>
+    <tr><td>本文</td><td>18px</td><td>16.5px</td><td>シニア層が来る店なので大きめ</td></tr>
+    <tr><td>行間</td><td>1.9</td><td>1.85</td><td>日本語は1.8〜2.0が読みやすい</td></tr>
+    <tr><td>セクション見出し</td><td>26〜38px</td><td>24px</td><td>本文の1.5倍前後</td></tr>
+    <tr><td>補足・注記</td><td>14〜15px</td><td>14px</td><td>14pxを下回らない</td></tr>
+    <tr><td>ボタン</td><td>17px</td><td>16.5px</td><td>押す文字は小さくしない</td></tr>
+  </table>
+  </div>
+
+  <div class="warn"><strong>14pxが下限です。</strong>それ以下は「読ませる気がない文字」になります。入りきらないなら文字を小さくするのではなく、文章を短くしてください。</div>
+</section>
+
+<section id="s4">
+  <h2><span class="n">04</span>日本語の改行</h2>
+  <p class="sub">今回いちばん効いた対策。英語圏のCSSでは解決しない領域</p>
+
+  <p>日本語は単語の区切りがないので、ブラウザはどこでも改行します。その結果、見出しの最後に1文字だけ落ちる「取り残され」が起きます。</p>
+
+  <div class="bad"><b>BEFORE</b>元町休憩室は、こんなお店で<br>す</div>
+  <div class="good"><b>AFTER</b>元町休憩室は、こんなお店です</div>
+
+  <h3>対策1：文節を塊にする（確実・推奨）</h3>
+  <p>句読点の後ろで区切り、それぞれを <code>inline-block</code> にします。塊の内部では改行されないので、<strong>改行は必ず文節の境目で起きます。</strong></p>
+
+<pre><code><span class="c">&lt;!-- HTML --&gt;</span>
+&lt;h2&gt;&lt;span class=<span class="s">"nb"</span>&gt;元町休憩室は、&lt;/span&gt;&lt;span class=<span class="s">"nb"</span>&gt;こんなお店です&lt;/span&gt;&lt;/h2&gt;
+
+<span class="c">/* CSS */</span>
+.nb{ <span class="k">display</span>:inline-block; }</code></pre>
+
+  <div class="note">spanとspanの間に<strong>改行やスペースを入れないこと。</strong>inline-block は空白を余白として描画するので、見出しに謎の隙間が空きます。</div>
+
+  <h3>対策2：行の長さを揃える（補助）</h3>
+<pre><code>.sec-title,.hero h1{ <span class="k">text-wrap</span>:balance; }</code></pre>
+  <p>2〜4行の見出しの行長を自動で揃えます。ただし日本語では効き目が弱く、これ<em>だけ</em>では1文字落ちは防げません。対策1と併用してください。</p>
+
+  <h3>対策3：分けたくない語を守る</h3>
+<pre><code>.badge,.menu-name,.plan-unit{ <span class="k">word-break</span>:keep-all; }</code></pre>
+  <p>「Wi-Fi完備」「テイクアウトOK」のような短いラベルが途中で割れるのを防ぎます。</p>
+
+  <h3>やってはいけないこと</h3>
+  <div class="warn"><code>&lt;br&gt;</code> だけで改行位置を固定するのは<strong>PC専用の解決策</strong>です。スマホでは意図しない場所で折り返され、かえって崩れます。<code>&lt;br&gt;</code> を使うのは「PCでもスマホでも必ずここで折りたい」場所に限ってください。</div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">05</span>横幅の管理</h2>
+  <p class="sub">はみ出しは「見つけ方」を知っていれば怖くない</p>
+
+  <h3>中央寄せの1行</h3>
+<pre><code>.wrap{ <span class="k">width</span>:min(100% - 40px, 1080px); <span class="k">margin-inline</span>:auto; }</code></pre>
+  <p>「画面幅から左右20pxずつ引いた値」と「1080px」の小さいほうを採用。これ1行で、スマホでは余白つき・PCでは中央1080px幅になります。<code>@media</code> 不要です。</p>
+
+  <h3>はみ出している要素を一発で見つける</h3>
+  <p>ブラウザの開発者ツールのコンソールにこれを貼ると、画面外に出ている要素の名前が出ます。</p>
+
+<pre><code>[...document.querySelectorAll(<span class="s">'*'</span>)]
+  .filter(e =&gt; e.getBoundingClientRect().right &gt; innerWidth + 1)
+  .map(e =&gt; e.tagName + <span class="s">'.'</span> + e.className);</code></pre>
+
+  <h3>はみ出しの犯人トップ3</h3>
+  <ol>
+    <li><strong>min-width が付いた表</strong> — 今回の比較表がこれでした</li>
+    <li><strong>長い英数字・URL</strong> — <code>overflow-wrap:anywhere</code> で折る</li>
+    <li><strong>box-sizing 未設定 + padding</strong> — 土台の3行で防止済み</li>
+  </ol>
+</section>
+
+<section id="s6">
+  <h2><span class="n">06</span>並べ方（グリッド）</h2>
+  <p class="sub">auto-fit を覚えると、列数の指定がほぼ要らなくなる</p>
+
+<pre><code>.grid-4{
+  <span class="k">display</span>:grid;
+  <span class="k">grid-template-columns</span>:repeat(auto-fit, minmax(238px, 1fr));
+  <span class="k">gap</span>:22px;
+}</code></pre>
+
+  <p>「1列238px以上を保てるだけ並べ、余りは均等に分ける」という指示です。画面幅ごとの列数は自動で決まります。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>画面幅</th><th>入る列数</th><th>結果</th></tr>
+    <tr><td>1080px</td><td>4列</td><td>お店紹介カードが横1列</td></tr>
+    <tr><td>768px</td><td>2列</td><td>2×2に自動で折り返し</td></tr>
+    <tr><td>390px</td><td>1列</td><td>縦積み</td></tr>
+  </table>
+  </div>
+
+  <div class="note">このサイトのカード類（お店紹介・プラン・申込みステップ・注記）は<strong>すべてこの1行だけ</strong>で3段階に対応しています。<code>@media</code> は1行も書いていません。</div>
+
+  <h3>minmax の数字の決め方</h3>
+  <p>「そのカードの中身が窮屈にならない最小幅」です。文字が3行以上に折り返すなら広げる、余白が間延びするなら狭める。このサイトでは 238px（カード）、300px（2カラム）、190px（ステップ）を使い分けています。</p>
+</section>
+
+<section id="s7">
+  <h2><span class="n">07</span>並べ方（フレックス）</h2>
+  <p class="sub">「並べたいが数は決まっていない」ときはこちら</p>
+
+<pre><code>.badges{ <span class="k">display</span>:flex; <span class="k">flex-wrap</span>:wrap; <span class="k">justify-content</span>:center; <span class="k">gap</span>:10px; }</code></pre>
+
+  <p>ヒーローのバッジ5つはこれです。幅に応じて自動で折り返し、中央に揃います。個数が増減しても崩れません。</p>
+
+  <h3>スマホでは縦積みに変える</h3>
+<pre><code><span class="c">/* PC：横並び */</span>
+.cta-row{ <span class="k">display</span>:flex; <span class="k">flex-wrap</span>:wrap; <span class="k">justify-content</span>:center; <span class="k">gap</span>:14px; }
+
+<span class="c">/* スマホ：縦積み・幅いっぱい */</span>
+@media(max-width:768px){
+  .cta-row{ <span class="k">flex-direction</span>:column; <span class="k">align-items</span>:stretch; }
+}</code></pre>
+
+  <div class="note"><strong>スマホのボタンは横に並べない。</strong>指で押す領域は最低44px四方が必要です。横に2つ並べると文字が小さくなり、押し間違えます。縦積みで幅いっぱいが正解です。</div>
+
+  <h3>margin ではなく gap を使う</h3>
+  <div class="bad"><b>やりがち</b><code>.card{ margin-right:22px; }</code> → 最後の1枚にも余白が付いてズレる。折り返すと縦の隙間が消える</div>
+  <div class="good"><b>正しい</b><code>.grid{ gap:22px; }</code> → 要素の「間」だけに入る。折り返しても縦横そろう</div>
+</section>
+
+<section id="s8">
+  <h2><span class="n">08</span>固定要素の扱い</h2>
+  <p class="sub">ヘッダーと下部ボタンは、必ず「隠れる」事故を起こす</p>
+
+  <h3>固定ヘッダーが見出しを隠す問題</h3>
+  <p>ページ内リンクで飛ぶと、固定ヘッダーの下に見出しが潜り込みます。1行で解決します。</p>
+<pre><code>html{ <span class="k">scroll-padding-top</span>:80px; } <span class="c">/* ヘッダーの高さ+余裕 */</span></code></pre>
+
+  <h3>下部固定ボタンが最後のコンテンツを隠す問題</h3>
+<pre><code>footer{ <span class="k">padding</span>:46px 0 100px; } <span class="c">/* 下に固定ボタン分の余白を確保 */</span></code></pre>
+
+  <h3>iPhoneのホームバー対策</h3>
+<pre><code>.fixed-cta{
+  <span class="k">padding-bottom</span>:calc(11px + env(safe-area-inset-bottom));
+}</code></pre>
+  <p><code>env(safe-area-inset-bottom)</code> は、iPhoneの下端の黒いバーの高さが自動で入る変数です。これがないとボタンがバーに重なって押せません。</p>
+
+  <h3>PCとスマホで出し分ける</h3>
+<pre><code>.fixed-cta{ <span class="k">display</span>:none; }                 <span class="c">/* PCでは出さない */</span>
+@media(max-width:768px){
+  .fixed-cta{ <span class="k">display</span>:flex; }               <span class="c">/* スマホだけ出す */</span>
+  .nav-line{ <span class="k">display</span>:none; }                <span class="c">/* 代わりにヘッダーのボタンを隠す */</span>
+}</code></pre>
+</section>
+
+<section id="s9">
+  <h2><span class="n">09</span>表の2つの作戦</h2>
+  <p class="sub">表はスマホで必ず問題になる。作戦は2つしかない</p>
+
+  <div class="card">
+    <h4>作戦A：横スクロールさせる</h4>
+<pre style="margin-bottom:0"><code>.cmp-scroll{ <span class="k">overflow-x</span>:auto; }
+.cmp{ <span class="k">min-width</span>:600px; }</code></pre>
+    <p style="margin-top:14px;margin-bottom:0"><strong>向いている表</strong>：列が6つ以上ある／数字を正確に比べる必要がある／削れる情報がない。<br><strong>弱点</strong>：スクロールに気づかれない。今回、比較表の右2列がスマホでほぼ見えていませんでした。</p>
+  </div>
+
+  <div class="card">
+    <h4>作戦B：全部入るまで圧縮する（今回採用）</h4>
+<pre style="margin-bottom:0"><code>@media(max-width:768px){
+  .cmp{ <span class="k">min-width</span>:0; }
+  .cmp th,.cmp td{ <span class="k">padding</span>:11px 5px; <span class="k">font-size</span>:12.5px; }
+  .cmp-corner{ <span class="k">width</span>:4.4em; }   <span class="c">/* 項目名の列を狭く */</span>
+  .cmp-hint{ <span class="k">display</span>:none; }    <span class="c">/* 「横スクロール」案内を消す */</span>
+}</code></pre>
+    <p style="margin-top:14px;margin-bottom:0"><strong>向いている表</strong>：列が3〜4つ／全体を一目で比べさせたい。<br>プラン比較はまさにこれなので、圧縮を選びました。3プランが1画面に収まります。</p>
+  </div>
+
+  <div class="warn"><strong>圧縮するときの注意。</strong>HTMLに <code>style="width:9em"</code> のようなインライン指定が残っていると、CSSで上書きできません。インラインstyleはCSSより強いためです。今回は <code>class="cmp-corner"</code> に置き換えて解決しました。</div>
+</section>
+
+<section id="s10">
+  <h2><span class="n">10</span>ブレークポイント</h2>
+  <p class="sub">機種名で決めない。デザインが壊れた幅で切る</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>幅</th><th>何が変わるか</th><th>理由</th></tr>
+    <tr><td><code>900px</code></td><td>ヘッダーのメニューを隠す</td><td>これ以下だとメニューがロゴにぶつかる</td></tr>
+    <tr><td><code>768px</code></td><td>本体。文字・余白・ボタン・表を全部調整</td><td>タブレット縦とスマホの境目</td></tr>
+    <tr><td><code>400px</code></td><td>さらに文字と余白を詰める</td><td>iPhone SEなどの小型機</td></tr>
+  </table>
+  </div>
+
+  <h3>ブレークポイントの見つけ方</h3>
+  <p>ブラウザの幅をゆっくり縮めていき、<strong>「あ、今崩れた」と思った幅</strong>がブレークポイントです。機種の解像度表を見る必要はありません。このサイトの900pxも、実際にメニューが窮屈になった幅を採っています。</p>
+
+  <h3>max-width で書く理由</h3>
+<pre><code><span class="c">/* このサイトの書き方：PCが基本、スマホで上書き */</span>
+@media(max-width:768px){ ... }
+
+<span class="c">/* 逆の書き方：スマホが基本、PCで上書き（モバイルファースト） */</span>
+@media(min-width:769px){ ... }</code></pre>
+  <p>どちらでも構いませんが、<strong>混ぜないこと。</strong>混ざると「どちらが勝つか」が読めなくなります。このサイトは <code>max-width</code> で統一しています。</p>
+</section>
+
+<section id="s11">
+  <h2><span class="n">11</span>崩れる原因 8つ</h2>
+  <p class="sub">今回の制作で実際に起きたものだけを載せます</p>
+
+  <div class="card">
+    <h4>① 装飾の下に地の色が残る</h4>
+    <p>波型の区切りの下に茶色の帯が出た。原因は、波を通常配置したせいで親の <code>padding-bottom</code> が波の下に残ったこと。</p>
+<pre style="margin-bottom:0"><code><span class="c">/* 修正：親の最下部に貼り付ける */</span>
+.hero{ <span class="k">position</span>:relative; }
+.wave{ <span class="k">position</span>:absolute; <span class="k">left</span>:0; <span class="k">right</span>:0; <span class="k">bottom</span>:-1px; }</code></pre>
+  </div>
+
+  <div class="card">
+    <h4>② CSSを直したのに反映されない</h4>
+    <p>ブラウザが古いCSSを保存している。ファイル名に版数を付けると確実に読み直されます。</p>
+<pre style="margin-bottom:0"><code>&lt;link rel=<span class="s">"stylesheet"</span> href=<span class="s">"assets/style.css?v=20260818c"</span>&gt;</code></pre>
+    <p style="margin-bottom:0">更新のたびに <code>v=</code> の値を変えてください。<strong>これを知らないと「直したのに直らない」で何時間も溶かします。</strong></p>
+  </div>
+
+  <div class="card">
+    <h4>③ 日本語が文字化けする</h4>
+    <p><code>&lt;meta charset="utf-8"&gt;</code> が抜けている。headの一番上に必ず置く。</p>
+  </div>
+
+  <div class="card">
+    <h4>④ インラインstyleがCSSに勝ってしまう</h4>
+    <p>HTMLの <code>style="..."</code> は通常のCSSより強い。レスポンシブで上書きしたい値をインラインで書かないこと。</p>
+  </div>
+
+  <div class="card">
+    <h4>⑤ min-width が画面をはみ出す</h4>
+    <p>表やカードに <code>min-width</code> を付けたまま放置すると横スクロールが出る。スマホでは <code>min-width:0</code> に戻すか、<code>overflow-x:auto</code> の箱に入れる。</p>
+  </div>
+
+  <div class="card">
+    <h4>⑥ 見出しの最後に1文字だけ落ちる</h4>
+    <p>04の文節分割で解決。日本語サイトでは必ず起きるので、見出しを書いたら必ず375px幅で確認する。</p>
+  </div>
+
+  <div class="card">
+    <h4>⑦ 固定要素が中身を隠す</h4>
+    <p>08の <code>scroll-padding-top</code> とフッターの下余白で解決。</p>
+  </div>
+
+  <div class="card">
+    <h4>⑧ アニメーションで中身が消える</h4>
+    <p>スクロール出現の演出（<code>opacity:0</code> から表示）は、条件が合わないと<strong>ずっと透明のまま</strong>になります。必ず保険を書く。</p>
+<pre style="margin-bottom:0"><code><span class="c">/* IntersectionObserverが使えない環境では最初から表示 */</span>
+<span class="k">if</span>(!(<span class="s">'IntersectionObserver'</span> <span class="k">in</span> window)){
+  items.forEach(el =&gt; el.classList.add(<span class="s">'on'</span>));
+}
+<span class="c">/* 動きを減らす設定の人にも配慮 */</span>
+@media(prefers-reduced-motion:reduce){
+  .rv{ <span class="k">opacity</span>:1; <span class="k">transform</span>:none; <span class="k">transition</span>:none; }
+}</code></pre>
+  </div>
+</section>
+
+<section id="s12">
+  <h2><span class="n">12</span>確認のやり方</h2>
+  <p class="sub">目視だけで判断しない。数字で確かめる</p>
+
+  <h3>ブラウザで幅を変えて見る</h3>
+  <p>Chrome / Safari で開発者ツールを開き、デバイスツールバーで幅を <strong>375px</strong> にします。この1つで9割の問題が見つかります。次に 320px（SE）と 768px（タブレット）。</p>
+
+  <h3>コマンドで一気に撮る</h3>
+<pre><code>cd <span class="s">"/Users/shigiharatetsuhiko/Documents/プロジェクト/神戸元町　プロジェクト/HP"</span>
+<span class="s">"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"</span> \
+  --headless=new --hide-scrollbars --allow-file-access-from-files \
+  --window-size=500,1400 --screenshot=<span class="s">"$HOME/Desktop/check.png"</span> \
+  <span class="s">"file://$PWD/index.html"</span></code></pre>
+  <div class="warn">この方法の落とし穴：<strong>ヘッドレスChromeは幅500px未満を受け付けません。</strong>390pxを指定しても500pxで描画されます。実機幅の確認は必ずブラウザの開発者ツールで行ってください。今回これで一度誤診しました。</div>
+
+  <h3>公開後に反映を確かめる</h3>
+<pre><code>curl -s https://shigihara-metadept.github.io/motomachi-kyukeishitsu/ | grep <span class="s">'style.css?v='</span></code></pre>
+  <p>GitHub Pagesは反映まで20〜60秒かかります。ブラウザで見る前にこれで確認すると、キャッシュに惑わされません。</p>
+</section>
+
+<section id="s13">
+  <h2><span class="n">13</span>更新の手順</h2>
+  <p class="sub">直す → 版数を変える → 送る</p>
+
+<pre><code>cd <span class="s">"/Users/shigiharatetsuhiko/Documents/プロジェクト/神戸元町　プロジェクト/HP"</span>
+
+<span class="c"># ①ファイルを直す（index.html / plan.html / assets/style.css など）</span>
+
+<span class="c"># ②CSSかJSを直したら、4つのHTMLの ?v= を新しい値に変える</span>
+
+<span class="c"># ③送る</span>
+git add -A
+git commit -m <span class="s">"修正内容"</span>
+git push</code></pre>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>ファイル</th><th>役割</th></tr>
+    <tr><td><code>index.html</code></td><td>トップページ</td></tr>
+    <tr><td><code>plan.html</code></td><td>月額プラン詳細</td></tr>
+    <tr><td><code>apply.html</code></td><td>お申込みフォーム</td></tr>
+    <tr><td><code>thanks.html</code></td><td>送信完了</td></tr>
+    <tr><td><code>assets/style.css</code></td><td>全ページ共通のデザイン</td></tr>
+    <tr><td><code>assets/site.js</code></td><td>LINEのURL・ヘッダー・出現演出</td></tr>
+    <tr><td><code>send.php</code></td><td>メール送信（PHPが動くサーバーでのみ機能）</td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="s14">
+  <h2><span class="n">14</span>作業チェックリスト</h2>
+  <p class="sub">新しいページやセクションを作ったら、これを上から確認する</p>
+
+  <h3>作る前</h3>
+  <ul class="checklist">
+    <li>viewport の meta と box-sizing が入っているか</li>
+    <li>色は既存の変数で足りるか（増やさない）</li>
+    <li>文字サイズは既存の段階に収まるか</li>
+  </ul>
+
+  <h3>作りながら</h3>
+  <ul class="checklist">
+    <li>幅を固定していないか（<code>width:400px</code> のような指定）</li>
+    <li>並べるところは grid の <code>auto-fit</code> か flex の <code>wrap</code> か</li>
+    <li>間隔は margin ではなく gap か</li>
+    <li>インラインstyleを書いていないか</li>
+    <li>見出しは文節ごとに <code>&lt;span class="nb"&gt;</code> で区切ったか</li>
+  </ul>
+
+  <h3>作ったあと（375px幅で）</h3>
+  <ul class="checklist">
+    <li>横スクロールが出ていないか</li>
+    <li>見出しの最後に1文字だけ落ちていないか</li>
+    <li>ボタンは縦積みで幅いっぱいか</li>
+    <li>固定ヘッダー・下部ボタンに隠れる要素はないか</li>
+    <li>14px未満の文字がないか</li>
+    <li>表が全部見えるか、もしくはスクロール案内があるか</li>
+  </ul>
+
+  <h3>公開したあと</h3>
+  <ul class="checklist">
+    <li>CSS/JS の <code>?v=</code> を新しくしたか</li>
+    <li>curl で反映を確認したか</li>
+    <li>実機（iPhone）で1回スクロールしたか</li>
+  </ul>
+</section>
+
+<footer>
+  元町休憩室 SELF CAFE ／ 運営：東方一永株式会社<br>
+  このガイドは <code>HP/_docs/設計ガイド.html</code> に保存されています。
+</footer>
+</main>
+</div>
