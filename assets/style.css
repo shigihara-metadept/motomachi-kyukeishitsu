@@ -666,3 +666,11 @@ input.err,select.err,textarea.err{border-color:var(--accent);background:#FEF6F5;
   .card,.note-card{padding:24px 20px;}
   .form-wrap{padding:26px 18px;}
 }
+
+/* 文節ごとに折り返す（1文字だけ次行に落ちるのを防ぐ） */
+.nb{display:inline-block;}
+
+@media(max-width:768px){
+  .final h2{font-size:21px;}
+  .save h3{font-size:17.5px;}
+}
