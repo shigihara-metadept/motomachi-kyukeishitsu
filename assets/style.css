@@ -674,3 +674,19 @@ input.err,select.err,textarea.err{border-color:var(--accent);background:#FEF6F5;
   .final h2{font-size:21px;}
   .save h3{font-size:17.5px;}
 }
+
+/* 比較表：スマホでも全プランが一画面に収まるようにする */
+.cmp-btn{padding:12px 22px;font-size:15px;}
+.cmp-corner{width:9em;}
+
+@media(max-width:768px){
+  .cmp{min-width:0;}
+  .cmp-corner{width:4.4em;}
+  .cmp th,.cmp td{padding:11px 5px;font-size:12.5px;line-height:1.6;}
+  .cmp thead th{font-size:13px;}
+  .cmp thead th small{font-size:10px;letter-spacing:0;margin-top:2px;}
+  .cmp tbody th{font-size:11.5px;white-space:normal;padding-left:8px;}
+  .cmp .big{font-size:15px;}
+  .cmp-btn{padding:9px 8px;font-size:12px;}
+  .cmp-hint{display:none;}
+}
