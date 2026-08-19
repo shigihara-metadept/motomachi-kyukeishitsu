@@ -5,7 +5,7 @@
 /* ★★★ ① 公式LINEのURLをここに入れてください ★★★
    例: const LINE_URL = "https://lin.ee/xxxxxxx";
    空のままだと、LINEボタンは「準備中」の案内を表示します。 */
-const LINE_URL = "";
+const LINE_URL = "https://lin.ee/UnFVxeE";
 
 /* ★★★ ② 申込みフォームの送信先 ★★★
    - サーバー（PHPが動く環境）なら "send.php" のままでOK
