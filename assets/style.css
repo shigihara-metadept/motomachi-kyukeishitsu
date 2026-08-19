@@ -720,3 +720,15 @@ input.err,select.err,textarea.err{border-color:var(--accent);background:#FEF6F5;
 /* 本文中のリンク */
 .tlink{color:var(--accent);font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;}
 .tlink:hover{color:var(--brown);}
+
+/* セクション内の小見出し */
+.block-h{
+  font-size:20px;font-weight:800;color:var(--brown);margin:0 0 22px;
+  padding-left:15px;border-left:4px solid var(--gold);line-height:1.5;
+  max-width:1080px;
+}
+.block-h + .apply-steps{margin-bottom:44px;}
+@media(max-width:768px){
+  .block-h{font-size:18px;padding-left:12px;border-left-width:3px;margin-bottom:18px;}
+  .block-h + .apply-steps{margin-bottom:36px;}
+}
