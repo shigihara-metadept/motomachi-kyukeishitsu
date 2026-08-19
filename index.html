@@ -44,7 +44,7 @@
 }
 </script>
 
-<link rel="stylesheet" href="assets/style.css?v=20260818f">
+<link rel="stylesheet" href="assets/style.css?v=20260818g">
 </head>
 <body>
 
@@ -377,35 +377,77 @@
     <div class="sec-head rv">
       <div class="sec-label">Contact</div>
       <h2 class="sec-title"><span class="nb">お問い合わせ</span></h2>
-      <p class="sec-lead"><span class="nb">ご不明な点は、</span><span class="nb">お気軽にご連絡ください。</span><br><span class="nb">無人営業のため、</span><span class="nb">店内にスタッフはおりません。</span></p>
+      <p class="sec-lead"><span class="nb">ご不明な点は、</span><span class="nb">こちらのフォームからお気軽にどうぞ。</span><br><span class="nb">無人営業のため、</span><span class="nb">店内にスタッフはおりません。</span></p>
     </div>
 
-    <div class="two-col" style="max-width:760px;margin-inline:auto;">
-      <div class="card contact-card rv">
-        <div class="contact-ico" style="background:#E7F8EE;">
-          <svg viewBox="0 0 24 24" fill="#06C755" aria-hidden="true"><path d="M12 2C6.48 2 2 5.69 2 10.23c0 4.06 3.55 7.46 8.35 8.1.32.07.77.21.88.49.1.25.07.65.03.9l-.14.85c-.04.25-.2.98.86.54 1.06-.45 5.72-3.37 7.8-5.77C21.2 13.76 22 12.09 22 10.23 22 5.69 17.52 2 12 2Z"/></svg>
-        </div>
-        <h3>公式LINE</h3>
-        <p class="contact-tag">いちばん早くお返事できます</p>
-        <p>友だち追加のうえ、メニューの「お問い合わせ」からご連絡ください。ご入会のお申込みも承っています。</p>
-        <a href="#" class="btn btn-line js-line" target="_blank" rel="noopener">LINEで問い合わせる</a>
-      </div>
+    <div class="form-wrap rv">
+      <div class="form-alert" id="cAlert"></div>
 
-      <div class="card contact-card rv">
-        <div class="contact-ico" style="background:#FBF2E6;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#C48A4E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg>
+      <form id="contactForm" novalidate>
+        <div class="fld">
+          <label for="cType" class="lbl">お問い合わせの種類 <span class="req">必須</span></label>
+          <select id="cType" name="type">
+            <option value="">選択してください</option>
+            <option value="メンバーシップ（月額プラン）について">メンバーシップ（月額プラン）について</option>
+            <option value="お店のご利用について">お店のご利用について</option>
+            <option value="忘れ物・設備の不具合">忘れ物・設備の不具合</option>
+            <option value="自販機・お支払いのトラブル">自販機・お支払いのトラブル</option>
+            <option value="取材・法人のお問い合わせ">取材・法人のお問い合わせ</option>
+            <option value="その他">その他</option>
+          </select>
+          <div class="emsg" data-for="cType">お問い合わせの種類をお選びください。</div>
         </div>
-        <h3>メール</h3>
-        <p class="contact-tag">通常1〜2営業日以内にご返信</p>
-        <p class="contact-mail">info@kyuukeizyo.com</p>
-        <a href="mailto:info@kyuukeizyo.com?subject=%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%EF%BC%88%E5%85%83%E7%94%BA%E4%BC%91%E6%86%A9%E5%AE%A4%EF%BC%89" class="btn btn-accent">メールで問い合わせる</a>
-      </div>
+
+        <div class="fld">
+          <label for="cName" class="lbl">お名前 <span class="req">必須</span></label>
+          <input type="text" id="cName" name="name" autocomplete="name" placeholder="例：元町 太郎">
+          <div class="emsg" data-for="cName">お名前をご入力ください。</div>
+        </div>
+
+        <div class="fld">
+          <label for="cEmail" class="lbl">メールアドレス <span class="req">必須</span></label>
+          <span class="hint">ご返信先です。お間違いのないようご確認ください。</span>
+          <input type="email" id="cEmail" name="email" autocomplete="email" placeholder="例：taro@example.com">
+          <div class="emsg" data-for="cEmail">メールアドレスを正しくご入力ください。</div>
+        </div>
+
+        <div class="fld">
+          <label for="cTel" class="lbl">電話番号 <span class="opt">任意</span></label>
+          <span class="hint">お急ぎの場合のみ。こちらからお電話することがあります。</span>
+          <input type="tel" id="cTel" name="tel" autocomplete="tel" placeholder="例：090-1234-5678">
+        </div>
+
+        <div class="fld">
+          <label for="cBody" class="lbl">お問い合わせ内容 <span class="req">必須</span></label>
+          <textarea id="cBody" name="message" placeholder="ご質問やお困りごとを、できるだけ詳しくお書きください。"></textarea>
+          <div class="emsg" data-for="cBody">お問い合わせ内容をご入力ください。</div>
+        </div>
+
+        <div class="fld">
+          <label class="agree">
+            <input type="checkbox" id="cAgree" name="agree">
+            <span>ご入力いただいた個人情報を、本お問い合わせへのご返信の目的でのみ利用することに同意します。（第三者への提供はいたしません）</span>
+          </label>
+          <div class="emsg" data-for="cAgree">同意にチェックをお願いいたします。</div>
+        </div>
+
+        <div class="submit-area">
+          <button type="submit" class="btn btn-accent" id="cSubmit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+            この内容で送信する
+          </button>
+          <p class="submit-note">
+            通常1〜2営業日以内にご返信いたします。<br>
+            メールでも承っております：<a href="mailto:info@kyuukeizyo.com" style="color:var(--accent);font-weight:800;">info@kyuukeizyo.com</a>
+          </p>
+        </div>
+      </form>
     </div>
 
     <div class="note-card rv" style="max-width:760px;margin:22px auto 0;">
       <h4><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>お問い合わせの前に</h4>
       <ul>
-        <li>お電話でのお問い合わせは承っておりません。LINEまたはメールでお願いいたします</li>
+        <li>お電話でのお問い合わせは承っておりません。このフォームまたはメールでお願いいたします</li>
         <li>営業時間（8:00〜20:00）外にいただいたご連絡は、翌営業時間内に順次ご返信いたします</li>
         <li>お忘れ物・設備の不具合・自販機のトラブルも、こちらからご連絡ください</li>
         <li>メンバーシップの休会・退会・プラン変更は、毎月10日までのお手続きで当月末から適用となります</li>
@@ -462,6 +504,90 @@
   </a>
 </div>
 
-<script src="assets/site.js?v=20260818f"></script>
+<script src="assets/site.js?v=20260818g"></script>
+<script>
+/* ---- お問い合わせフォーム ---- */
+(function () {
+  var form = document.getElementById('contactForm');
+  if (!form) return;
+  var alertB = document.getElementById('cAlert');
+  var btn    = document.getElementById('cSubmit');
+
+  function showErr(id, on) {
+    var e = form.querySelector('.emsg[data-for="' + id + '"]');
+    if (e) e.classList.toggle('on', on);
+    var f = document.getElementById(id);
+    if (f) f.classList.toggle('err', on);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    alertB.classList.remove('on');
+
+    var v = {
+      type:  document.getElementById('cType').value,
+      name:  document.getElementById('cName').value.trim(),
+      email: document.getElementById('cEmail').value.trim(),
+      tel:   document.getElementById('cTel').value.trim(),
+      body:  document.getElementById('cBody').value.trim()
+    };
+    var agreed = document.getElementById('cAgree').checked;
+    var mailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email);
+
+    showErr('cType', !v.type);   showErr('cName', !v.name);
+    showErr('cEmail', !mailOK);  showErr('cBody', !v.body);
+    showErr('cAgree', !agreed);
+
+    if (!v.type || !v.name || !mailOK || !v.body || !agreed) {
+      alertB.textContent = '未入力・不足の項目があります。赤く表示された項目をご確認ください。';
+      alertB.classList.add('on');
+      var first = form.querySelector('.emsg.on');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    var endpoint = (typeof CONTACT_ENDPOINT === 'string') ? CONTACT_ENDPOINT.trim() : '';
+
+    /* 送信先が未設定のときは、メールソフトを立ち上げる方式に切り替える */
+    if (endpoint === '') {
+      var L = [
+        '【種類】'   + v.type,
+        '【お名前】' + v.name,
+        '【メール】' + v.email,
+        '【電話】'   + (v.tel || '未記入'),
+        '', '【お問い合わせ内容】', v.body,
+        '', '（個人情報の取り扱いに同意済み）'
+      ];
+      location.href = 'mailto:info@kyuukeizyo.com'
+        + '?subject=' + encodeURIComponent('【元町休憩室】お問い合わせ（' + v.name + ' 様）')
+        + '&body=' + encodeURIComponent(L.join('\n'));
+      return;
+    }
+
+    btn.setAttribute('disabled', 'disabled');
+    btn.textContent = '送信中…';
+
+    fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        form.innerHTML = '<div style="text-align:center;padding:30px 10px;">'
+          + '<div style="font-size:20px;font-weight:800;color:var(--brown);margin-bottom:12px;">送信しました。ありがとうございます。</div>'
+          + '<p style="color:var(--muted);font-size:15.5px;line-height:1.9;margin:0;">'
+          + '通常1〜2営業日以内に、ご入力のメールアドレスあてにご返信いたします。<br>'
+          + '確認のメールが届いていない場合は、迷惑メールフォルダをご確認ください。</p></div>';
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .catch(function () {
+        btn.removeAttribute('disabled');
+        btn.textContent = 'この内容で送信する';
+        alertB.innerHTML = '送信に失敗しました。お手数ですが '
+          + '<a href="mailto:info@kyuukeizyo.com" style="color:inherit;text-decoration:underline;">info@kyuukeizyo.com</a>'
+          + ' まで直接ご連絡ください。';
+        alertB.classList.add('on');
+      });
+  });
+})();
+</script>
+
 </body>
 </html>
