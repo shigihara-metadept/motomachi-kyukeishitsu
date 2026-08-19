@@ -690,3 +690,29 @@ input.err,select.err,textarea.err{border-color:var(--accent);background:#FEF6F5;
   .cmp-btn{padding:9px 8px;font-size:12px;}
   .cmp-hint{display:none;}
 }
+
+/* ============================================================
+   お問い合わせ
+   ============================================================ */
+.contact-card{display:flex;flex-direction:column;text-align:center;}
+.contact-ico{
+  width:62px;height:62px;border-radius:18px;display:grid;place-items:center;
+  margin:0 auto 18px;
+}
+.contact-ico svg{width:30px;height:30px;}
+.contact-card h3{margin:0 0 6px;font-size:20px;color:var(--brown);font-weight:800;}
+.contact-tag{
+  margin:0 0 16px;font-size:13.5px;font-weight:800;color:var(--gold);letter-spacing:.03em;
+}
+.contact-card p{margin:0 0 18px;font-size:15px;color:var(--muted);line-height:1.85;}
+.contact-mail{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:16px!important;font-weight:700;color:var(--brown)!important;
+  background:#FBF2E6;border-radius:12px;padding:12px 14px;word-break:break-all;
+}
+.contact-card .btn{margin-top:auto;width:100%;}
+
+@media(max-width:768px){
+  .contact-card h3{font-size:18.5px;}
+  .contact-mail{font-size:14.5px!important;}
+}
