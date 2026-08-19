@@ -584,3 +584,85 @@ input.err,select.err,textarea.err{border-color:var(--accent);background:#FEF6F5;
   .form-wrap{padding:30px 22px;}
   .plan-detail{padding:30px 24px;}
 }
+
+/* ============================================================
+   スマートフォン最適化（改行の乱れ・文字の詰まりを解消）
+   ============================================================ */
+
+/* 見出しは行の長さを揃えて、1文字だけ次行に落ちるのを防ぐ */
+.hero h1,.page-hero h1,.sec-title,.hero-sub,.sec-lead,.final h2,
+.feat h3,.astep h4,.step h4,.plan-name,.flow-title,.apply-h,.done h1{
+  text-wrap:balance;
+}
+.hero-eyebrow,.badge,.plan-for,.menu-name,.plan-unit{word-break:keep-all;}
+
+@media(max-width:768px){
+  body{font-size:16.5px;line-height:1.85;}
+
+  /* ヒーロー：縦の間延びを抑えて、ボタンを早く見せる */
+  .hero{padding:100px 0 78px;}
+  .hero-eyebrow{
+    font-size:12.5px;letter-spacing:.04em;padding:8px 16px;
+    line-height:1.65;margin-bottom:24px;display:inline-block;text-align:center;
+  }
+  .hero h1{font-size:clamp(29px,8.4vw,40px);line-height:1.42;margin-bottom:18px;}
+  .hero-sub{font-size:16px;margin-bottom:26px;line-height:1.8;}
+
+  /* バッジ：小さくして2つずつきれいに並ぶように */
+  .badges{gap:8px;margin-bottom:30px;}
+  .badge{font-size:12.5px;padding:7px 13px;gap:6px;}
+  .badge svg{width:13px;height:13px;}
+
+  /* ボタン：縦積みにして押しやすく */
+  .cta-row{flex-direction:column;align-items:stretch;gap:11px;}
+  .btn{padding:16px 20px;font-size:16.5px;}
+  .hero-info{flex-direction:column;gap:10px;font-size:13.5px;margin-top:34px;}
+
+  /* 見出し・リード文 */
+  .sec-head{margin-bottom:38px;}
+  .sec-title{font-size:24px;line-height:1.55;}
+  .sec-lead{font-size:15.5px;margin-top:14px;}
+  .sec-label{font-size:12.5px;letter-spacing:.22em;}
+  .page-hero h1{font-size:clamp(25px,7.4vw,34px);line-height:1.45;}
+  .page-hero p{font-size:15.5px;}
+  .final h2{font-size:23px;}
+  .final p{font-size:15.5px;}
+
+  /* カード内の文字 */
+  .feat h3{font-size:18px;}
+  .feat p{font-size:15px;}
+  .note-card li{font-size:14.5px;}
+  .astep p,.step p{font-size:14px;}
+
+  /* メニュー：価格が折り返さないように */
+  .menu-name{font-size:17px;}
+  .menu-price{font-size:21px;}
+  .menu-item{padding:18px 0;}
+
+  /* プラン */
+  .plan-price{font-size:36px;}
+  .plan-lead{font-size:14.5px;}
+  .plans{gap:18px;}
+
+  /* お得訴求 */
+  .save h3{font-size:18px;line-height:1.6;}
+  .save-calc{font-size:15.5px;gap:6px 16px;}
+
+  /* FAQ */
+  details.qa summary{font-size:15.5px;line-height:1.65;}
+  details.qa .a{font-size:15px;}
+
+  /* 店舗情報テーブル */
+  .info-table th,.info-table td{font-size:15px;padding:15px 4px;}
+}
+
+/* さらに小さい端末（iPhone SE など） */
+@media(max-width:400px){
+  .wrap{width:calc(100% - 32px);}
+  .hero h1{font-size:28px;}
+  .sec-title{font-size:22px;}
+  .badge{font-size:12px;padding:6px 11px;}
+  .plan-price{font-size:33px;}
+  .card,.note-card{padding:24px 20px;}
+  .form-wrap{padding:26px 18px;}
+}
