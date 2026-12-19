@@ -88,8 +88,11 @@
       var hhmmss = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
       var ymd = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
 
-      if (action === 'session') { return { ok: true, loggedIn: true }; }
-      if (action === 'login' || action === 'logout') { return { ok: true }; }
+      if (action === 'session') {
+        return { ok: true, loggedIn: sessionStorage.getItem('mkDemoIn') === '1' };
+      }
+      if (action === 'logout') { sessionStorage.removeItem('mkDemoIn'); return { ok: true }; }
+      if (action === 'login') { return { ok: true }; } /* 実際の照合は doLogin で行う */
       if (action === 'config') {
         return { ok: true, devices: demo.devices, ac: { temp: 26, mode: 2, fan: 1 },
                  allowUnlock: true, now: 'デモモード（機器は動きません）' };
@@ -533,22 +536,62 @@
       $('loginErr').style.display = '';
       $('loginErr').textContent = msg;
     }
-    setTimeout(function () { $('pw').focus(); }, 100);
+    setTimeout(function () { $('uid').focus(); }, 100);
+  }
+
+  /* デモで照合に使う値（IDとパスワードそのものは置かない） */
+  var DEMO_KEY = '28349f38ed8c5245202d6fcdbec482381d96d0e9e4161a0ae88aa1ad5a2db7f6';
+
+  function sha256hex(text) {
+    if (!window.crypto || !window.crypto.subtle) { return Promise.resolve(''); }
+    return window.crypto.subtle
+      .digest('SHA-256', new TextEncoder().encode(text))
+      .then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      });
+  }
+
+  function loginFailed(msg) {
+    $('loginErr').style.display = '';
+    $('loginErr').textContent = msg;
+    $('loginBtn').disabled = false;
   }
 
   function doLogin() {
+    var uid = $('uid').value.trim();
     var pw = $('pw').value;
-    if (!pw) { return; }
+    if (!uid || !pw) { loginFailed('管理者IDとパスワードを入れてください'); return; }
     $('loginBtn').disabled = true;
-    call('login', { password: pw })
-      .then(function () { $('pw').value = ''; $('loginErr').style.display = 'none'; boot(); })
-      .catch(function (e) {
-        $('loginErr').style.display = '';
-        $('loginErr').textContent = e.message;
+
+    /* デモのときは、この端末の中だけで照合する */
+    if (demo.on) {
+      sha256hex(uid + ':' + pw).then(function (h) {
+        if (h === DEMO_KEY) {
+          sessionStorage.setItem('mkDemoIn', '1');
+          $('uid').value = ''; $('pw').value = '';
+          $('loginErr').style.display = 'none';
+          $('loginBtn').disabled = false;
+          boot();
+        } else {
+          loginFailed('管理者IDまたはパスワードが違います');
+        }
+      });
+      return;
+    }
+
+    call('login', { uid: uid, password: pw })
+      .then(function () {
+        $('uid').value = ''; $('pw').value = '';
+        $('loginErr').style.display = 'none';
+        boot();
       })
+      .catch(function (e) { loginFailed(e.message); })
       .then(function () { $('loginBtn').disabled = false; });
   }
   $('loginBtn').onclick = doLogin;
+  $('uid').onkeydown = function (e) { if (e.key === 'Enter') { $('pw').focus(); } };
   $('pw').onkeydown = function (e) { if (e.key === 'Enter') { doLogin(); } };
 
   $('reloadBtn').onclick = function () {
@@ -572,5 +615,13 @@
   }).catch(function (e) {
     showLogin(e.message);
   });
+
+  /* デモのときは、ログイン画面にもその旨を出す */
+  setTimeout(function () {
+    if (demo.on && $('login').style.display !== 'none') {
+      var p = $('login').querySelector('p');
+      if (p) { p.textContent = 'オートロック・照明・エアコンの操作（デモ）'; }
+    }
+  }, 300);
 
 })();

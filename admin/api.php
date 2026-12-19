@@ -188,16 +188,18 @@ if ($action === 'session') {
 
 /* ---- ログイン ---- */
 if ($action === 'login') {
-    $pw = isset($in['password']) ? (string)$in['password'] : '';
+    $uid = isset($in['uid'])      ? (string)$in['uid']      : '';
+    $pw  = isset($in['password']) ? (string)$in['password'] : '';
     usleep(400000); /* 総当たり対策に少し待つ */
-    if ($pw !== '' && password_verify($pw, ADMIN_PASSWORD_HASH)) {
+    $idOk = defined('ADMIN_ID') ? hash_equals(ADMIN_ID, $uid) : true;
+    if ($idOk && $pw !== '' && password_verify($pw, ADMIN_PASSWORD_HASH)) {
         session_regenerate_id(true);
         $_SESSION['mk_ok'] = true;
         write_log('管理者', 'ログイン', '成功');
         out(array('ok' => true));
     }
     write_log('不明', 'ログイン', '失敗');
-    fail('パスワードが違います', 401);
+    fail('管理者IDまたはパスワードが違います', 401);
 }
 
 /* ---- ログアウト ---- */

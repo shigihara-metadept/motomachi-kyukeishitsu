@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="元町休憩室 管理">
 <title>元町休憩室 管理</title>
-<link rel="stylesheet" href="assets/admin.css?v=20261219a">
+<link rel="stylesheet" href="assets/admin.css?v=20261219b">
 </head>
 <body>
 
@@ -18,6 +18,8 @@
   <div class="login-box">
     <h1>元町休憩室 管理</h1>
     <p>オートロック・照明・エアコンの操作</p>
+    <input type="text" id="uid" placeholder="管理者ID" autocomplete="username"
+           autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
     <input type="password" id="pw" placeholder="パスワード" autocomplete="current-password" enterkeyhint="go">
     <button class="btn" id="loginBtn">ログイン</button>
     <div class="bar err" id="loginErr" style="display:none"></div>
@@ -137,6 +139,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/admin.js?v=20261219a"></script>
+<script src="assets/admin.js?v=20261219b"></script>
 </body>
 </html>
