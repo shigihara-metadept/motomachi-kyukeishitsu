@@ -92,7 +92,7 @@
         return { ok: true, loggedIn: sessionStorage.getItem('mkDemoIn') === '1' };
       }
       if (action === 'logout') { sessionStorage.removeItem('mkDemoIn'); return { ok: true }; }
-      if (action === 'login') { return { ok: true }; } /* 実際の照合は doLogin で行う */
+      if (action === 'login') { return { ok: true }; } /* 照合は doLogin 側で必ず行う */
       if (action === 'config') {
         return { ok: true, devices: demo.devices, ac: { temp: 26, mode: 2, fan: 1 },
                  allowUnlock: true, now: 'デモモード（機器は動きません）' };
@@ -583,12 +583,22 @@
 
     call('login', { uid: uid, password: pw })
       .then(function () {
+        /* 送ってみた結果、サーバーが無い場所だと分かった場合は
+           ここで端末内の照合をやり直す（素通りを防ぐ） */
+        if (demo.on) {
+          return sha256hex(uid + ':' + pw).then(function (h) {
+            if (h !== DEMO_KEY) { throw new Error('管理者IDまたはパスワードが違います'); }
+            sessionStorage.setItem('mkDemoIn', '1');
+          });
+        }
+      })
+      .then(function () {
         $('uid').value = ''; $('pw').value = '';
         $('loginErr').style.display = 'none';
+        $('loginBtn').disabled = false;
         boot();
       })
-      .catch(function (e) { loginFailed(e.message); })
-      .then(function () { $('loginBtn').disabled = false; });
+      .catch(function (e) { loginFailed(e.message); });
   }
   $('loginBtn').onclick = doLogin;
   $('uid').onkeydown = function (e) { if (e.key === 'Enter') { $('pw').focus(); } };
