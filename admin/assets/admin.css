@@ -1,0 +1,247 @@
+/* ============================================================
+   元町休憩室 管理サイト — 見た目
+   携帯を基準に作り、画面が広いときに広げる（モバイルファースト）
+   ============================================================ */
+
+:root{
+  --bg:#1B1714;
+  --panel:#241E1A;
+  --panel-2:#2C2420;
+  --line:#413430;
+  --text:#F3ECE4;
+  --muted:#A9968A;
+  --accent:#B85042;
+  --gold:#C48A4E;
+  --on:#3FA96A;
+  --off:#6B5B51;
+  --danger:#C9453A;
+  --radius:14px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  line-height:1.7;
+  font-size:16px;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+button,input,select{font-family:inherit;font-size:16px}
+button{cursor:pointer}
+
+.wrap{width:min(100% - 24px,760px);margin-inline:auto}
+
+/* ---------- ヘッダー ---------- */
+.hd{
+  position:sticky;top:0;z-index:20;
+  background:rgba(27,23,20,.94);
+  backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:10px 0;
+  padding-top:calc(10px + env(safe-area-inset-top));
+}
+.hd-in{display:flex;align-items:center;gap:10px}
+.hd-t{font-weight:700;font-size:15px;letter-spacing:.02em;flex:1;min-width:0}
+.hd-t small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:0}
+.icon-btn{
+  width:40px;height:40px;flex:none;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);border-radius:11px;
+  display:grid;place-items:center;font-size:17px;
+}
+.icon-btn:active{background:var(--panel-2)}
+
+/* ---------- 接続状態の帯 ---------- */
+.bar{
+  margin:12px 0;padding:10px 14px;border-radius:11px;font-size:13px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  display:flex;align-items:center;gap:8px;
+}
+.bar.warn{border-color:#6a4a20;background:#2e2317;color:#e6c89a}
+.bar.err{border-color:#6a2a24;background:#2e1b19;color:#f0b4ae}
+.bar.ok{border-color:#2b5c3f;background:#1b2a21;color:#a8ddbd}
+.bar b{color:inherit}
+
+/* ---------- 画面の切り替え ---------- */
+.view{display:none;padding-top:4px}
+.view.on{display:block}
+
+.sec-t{
+  font-size:13px;color:var(--muted);letter-spacing:.08em;
+  margin:22px 0 10px;font-weight:700;
+}
+
+/* ---------- 機器カード ---------- */
+.dev{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;margin-bottom:14px;
+}
+.dev-hd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.dev-ic{
+  width:44px;height:44px;flex:none;border-radius:12px;
+  background:var(--panel-2);display:grid;place-items:center;font-size:21px;
+}
+.dev-n{font-weight:700;font-size:17px;line-height:1.4}
+.dev-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pill{
+  display:inline-block;padding:2px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:700;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--muted);
+}
+.pill.on{background:#1b2a21;border-color:#2b5c3f;color:#8fd8ac}
+.pill.off{background:#2a2420;border-color:#4a3b34;color:#bda99c}
+
+/* 大きな2ボタン（指で押しやすく） */
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.op{
+  padding:15px 10px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--text);font-weight:700;font-size:16px;
+  min-height:54px;transition:transform .08s,background .15s;
+}
+.op:active{transform:scale(.97)}
+.op.is-on{background:var(--on);border-color:var(--on);color:#fff}
+.op.is-off{background:var(--off);border-color:var(--off);color:#fff}
+.op.is-lock{background:#2f5f8a;border-color:#2f5f8a;color:#fff}
+.op.is-unlock{background:var(--danger);border-color:var(--danger);color:#fff}
+.op[disabled]{opacity:.45}
+
+/* エアコンの細かい設定 */
+.ac-set{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+.row label{flex:none;width:52px;font-size:13px;color:var(--muted)}
+select,input[type=time],input[type=password],input[type=number]{
+  flex:1;padding:12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--text);width:100%;
+}
+.temp{display:flex;align-items:center;gap:0;flex:1}
+.temp button{
+  width:46px;height:46px;border:1px solid var(--line);background:var(--panel-2);
+  color:var(--text);font-size:21px;font-weight:700;
+}
+.temp button:first-child{border-radius:11px 0 0 11px}
+.temp button:last-child{border-radius:0 11px 11px 0}
+.temp span{
+  flex:1;text-align:center;font-weight:700;font-size:17px;
+  border-block:1px solid var(--line);height:46px;line-height:46px;background:var(--panel);
+}
+
+/* ---------- タイマー ---------- */
+.tm{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;
+}
+.tm.off{opacity:.5}
+.tm-main{flex:1;min-width:0}
+.tm-time{font-size:26px;font-weight:700;letter-spacing:.02em;line-height:1.2}
+.tm-what{font-size:13.5px;color:var(--muted);margin-top:2px}
+.tm-days{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+.tm-days i{
+  font-style:normal;font-size:11px;width:22px;height:22px;border-radius:6px;
+  display:grid;place-items:center;background:var(--panel-2);color:var(--muted);
+  border:1px solid var(--line);
+}
+.tm-days i.y{background:var(--gold);color:#241E1A;border-color:var(--gold);font-weight:700}
+.tm-side{display:flex;flex-direction:column;gap:8px;flex:none}
+
+/* トグルスイッチ */
+.sw{width:50px;height:30px;border-radius:999px;background:var(--off);
+  border:0;position:relative;flex:none;transition:background .18s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;
+  border-radius:50%;background:#fff;transition:transform .18s}
+.sw.on{background:var(--on)}
+.sw.on::after{transform:translateX(20px)}
+
+.btn{
+  display:block;width:100%;padding:15px;border-radius:12px;border:0;
+  background:var(--accent);color:#fff;font-weight:700;font-size:16px;
+  margin-top:14px;
+}
+.btn:active{filter:brightness(.92)}
+.btn.sub{background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.btn.sm{padding:10px;font-size:14px;margin-top:0}
+
+.daypick{display:flex;gap:6px;flex-wrap:wrap}
+.daypick button{
+  flex:1;min-width:40px;padding:11px 0;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--muted);font-size:14px;font-weight:700;
+}
+.daypick button.y{background:var(--gold);color:#241E1A;border-color:var(--gold)}
+
+/* ---------- 記録 ---------- */
+.lg{border-bottom:1px solid var(--line);padding:11px 2px;font-size:14px;display:flex;gap:10px}
+.lg:last-child{border-bottom:0}
+.lg-at{flex:none;color:var(--muted);font-size:12px;width:92px;line-height:1.5}
+.lg-tx{flex:1;min-width:0}
+.lg-r{font-size:12px;color:var(--muted)}
+.lg-r.ng{color:#f0a49c}
+
+/* ---------- 下のタブ ---------- */
+.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(27,23,20,.96);
+  backdrop-filter:saturate(1.4) blur(10px);
+  border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs button{
+  flex:1;background:none;border:0;color:var(--muted);
+  padding:9px 4px 11px;font-size:11px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.tabs button em{font-style:normal;font-size:20px;line-height:1}
+.tabs button.on{color:var(--gold)}
+
+/* ---------- ログイン ---------- */
+.login{min-height:100svh;display:grid;place-items:center;padding:24px}
+.login-box{width:min(100%,380px);text-align:center}
+.login-box h1{font-size:20px;margin:0 0 4px}
+.login-box p{font-size:13px;color:var(--muted);margin:0 0 24px}
+.login-box input{margin-bottom:4px}
+
+/* ---------- お知らせ ---------- */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+  bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;
+  background:#352b26;border:1px solid var(--line);color:var(--text);
+  padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  max-width:min(100% - 32px,420px);text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ng{background:#3a211e;border-color:#6a2a24}
+
+/* ---------- 確認ダイアログ ---------- */
+.modal{
+  position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);
+  display:none;place-items:center;padding:24px;
+}
+.modal.on{display:grid}
+.modal-box{
+  width:min(100%,380px);background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:22px;
+}
+.modal-box h3{margin:0 0 8px;font-size:17px}
+.modal-box p{margin:0 0 18px;font-size:14px;color:var(--muted)}
+
+.hint{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:10px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  background:var(--panel-2);padding:12px;border-radius:10px;border:1px solid var(--line);
+  overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+
+/* ---------- 画面が広いとき ---------- */
+@media (min-width:640px){
+  body{padding-bottom:0}
+  .tabs{position:static;border-top:0;border-bottom:1px solid var(--line);
+    background:none;backdrop-filter:none;margin-bottom:8px}
+  .tabs button{flex:none;padding:12px 18px;font-size:13px;flex-direction:row;gap:7px}
+  .tabs button em{font-size:16px}
+  .tabs button.on{border-bottom:2px solid var(--gold)}
+  .dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .dev{margin-bottom:0}
+  .toast{bottom:28px}
+}

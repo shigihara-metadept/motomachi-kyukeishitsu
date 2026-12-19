@@ -1,2 +1,6 @@
 _demo/
 .DS_Store
+
+# 管理サイトの秘密情報
+admin/config.php
+admin/data/*.json
