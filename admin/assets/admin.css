@@ -113,7 +113,7 @@ button{cursor:pointer}
 .row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 .row label{flex:none;width:52px;font-size:13px;color:var(--muted)}
-select,input[type=time],input[type=password],input[type=number]{
+select,input[type=time],input[type=password],input[type=text],input[type=number]{
   flex:1;padding:12px;border-radius:11px;border:1px solid var(--line);
   background:var(--panel-2);color:var(--text);width:100%;
 }
@@ -200,7 +200,8 @@ select,input[type=time],input[type=password],input[type=number]{
 .login-box{width:min(100%,380px);text-align:center}
 .login-box h1{font-size:20px;margin:0 0 4px}
 .login-box p{font-size:13px;color:var(--muted);margin:0 0 24px}
-.login-box input{margin-bottom:4px}
+.login-box input{margin-bottom:10px}
+.login-box input:last-of-type{margin-bottom:4px}
 
 /* ---------- お知らせ ---------- */
 .toast{
