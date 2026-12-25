@@ -21,6 +21,9 @@
   var MODE_NAME = { 1: '自動', 2: '冷房', 3: '除湿', 4: '送風', 5: '暖房' };
   var DAY_NAME = ['日', '月', '火', '水', '木', '金', '土'];
   var ICON = { light: '💡', plug: '🔌', ac: '❄️', lock: '🔒' };
+  /* 機器ごとに絵を変えたいときはこちらが優先される */
+  var ICON_BY_KEY = { usen: '🎵' };
+  function iconOf(d) { return ICON_BY_KEY[d.key] || ICON[d.type] || '⚙️'; }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -68,9 +71,11 @@
     devices: [
       { key: 'light', name: '照明',         type: 'light', note: '店内の照明' },
       { key: 'ac',    name: 'エアコン',     type: 'ac',    note: '店内の空調' },
+      { key: 'usen',  name: 'USEN',         type: 'plug',  note: '店内BGM（プラグミニで電源を切る）' },
       { key: 'lock',  name: 'オートロック', type: 'lock',  note: '入口の鍵' }
     ],
     status: { light: { known: false }, ac: { known: false },
+              usen: { known: true, power: 'ON' },
               lock: { known: true, lock: 'locked', door: 'close', battery: 92 } },
     schedule: [
       { id: 'd1', key: 'light', op: 'on',  time: '07:30', days: [0,1,2,3,4,5,6], enabled: true },
@@ -79,7 +84,9 @@
       { id: 'd3', key: 'lock',  op: 'unlock', time: '08:00', days: [0,1,2,3,4,5,6], enabled: true },
       { id: 'd4', key: 'lock',  op: 'lock',   time: '22:00', days: [0,1,2,3,4,5,6], enabled: true },
       { id: 'd5', key: 'ac',    op: 'off', time: '22:00', days: [0,1,2,3,4,5,6], enabled: true },
-      { id: 'd6', key: 'light', op: 'off', time: '22:05', days: [0,1,2,3,4,5,6], enabled: true }
+      { id: 'd6', key: 'light', op: 'off', time: '22:05', days: [0,1,2,3,4,5,6], enabled: true },
+      { id: 'd7', key: 'usen',  op: 'on',  time: '07:30', days: [0,1,2,3,4,5,6], enabled: true },
+      { id: 'd8', key: 'usen',  op: 'off', time: '22:05', days: [0,1,2,3,4,5,6], enabled: true }
     ],
     log: [],
     handle: function (action, p) {
@@ -235,7 +242,7 @@
       html +=
         '<div class="dev">'
         + '<div class="dev-hd">'
-        + '<div class="dev-ic">' + (ICON[d.type] || '⚙️') + '</div>'
+        + '<div class="dev-ic">' + iconOf(d) + '</div>'
         + '<div><div class="dev-n">' + esc(d.name) + '</div>'
         + '<div class="dev-s">' + esc(d.note || '') + '</div>'
         + '<div style="margin-top:6px">' + badge + '</div></div>'

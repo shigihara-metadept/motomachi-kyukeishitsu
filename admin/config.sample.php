@@ -44,6 +44,13 @@ $DEVICES = array(
         'note'     => '店内の空調',
     ),
     array(
+        'key'      => 'usen',
+        'name'     => 'USEN',
+        'type'     => 'plug',
+        'deviceId' => '',
+        'note'     => '店内BGM（プラグミニで電源を切る）',
+    ),
+    array(
         'key'      => 'lock',
         'name'     => 'オートロック',
         'type'     => 'lock',
